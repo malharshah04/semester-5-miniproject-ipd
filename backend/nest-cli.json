@@ -8,6 +8,14 @@
       {
         "include": "threat-intel/model/*.json",
         "outDir": "dist"
+      },
+      {
+        "include": "nids/model/*",
+        "outDir": "dist"
+      },
+      {
+        "include": "nids/samples/*.csv",
+        "outDir": "dist"
       }
     ]
   }

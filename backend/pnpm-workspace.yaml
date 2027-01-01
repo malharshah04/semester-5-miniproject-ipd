@@ -1,6 +1,8 @@
 packages:
   - '.'
 allowBuilds:
-  '@parcel/watcher': set this to true or false
-  msgpackr-extract: set this to true or false
-  unrs-resolver: set this to true or false
+  '@parcel/watcher': false
+  unrs-resolver: false
+overrides:
+  glob: '>=15.0.14'
+  minimatch: '>=11.0.8'

@@ -4,8 +4,6 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from './auth/auth.module';
 import { TelemetryModule } from './telemetry/telemetry.module';
 import { ThreatIntelModule } from './threat-intel/threat-intel.module';
-import { DarkWebModule } from './dark-web/dark-web.module';
-import { RedisModule } from './redis/redis.module';
 import { HealthModule } from './health/health.module';
 import { NidsModule } from './nids/nids.module';
 import { ChatbotModule } from './chatbot/chatbot.module';
@@ -28,11 +26,9 @@ const isMongoEnabled = process.env.ENABLE_MONGO === 'true';
         ]
       : []),
     HealthModule,
-    RedisModule,
     AuthModule,
     TelemetryModule,
     ThreatIntelModule,
-    DarkWebModule,
     NidsModule,
     ChatbotModule,
   ],

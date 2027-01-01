@@ -1,20 +1,19 @@
 # CyberSentinel AI
 
-CyberSentinel AI checks links for phishing and network traffic for attacks, and explains the results in one dashboard. It was built for Innovative Product Development III at Dwarkadas J. Sanghvi College of Engineering.
+CyberSentinel AI is an airport X-ray for the internet. It checks links for phishing and network traffic for attacks, and shows you what it found inside. It was built for Innovative Product Development III at Dwarkadas J. Sanghvi College of Engineering.
 
 ## Features
 
-- **Link scanner:** checks a URL with Google Safe Browsing, a set of rules and a Random Forest model, then gives a verdict and a risk score.
-- **Intrusion detection:** upload a CSV of network traffic and see which rows look like attacks. The model was trained on the UNSW-NB15 dataset.
-- **Security assistant:** a chatbot for security questions. It uses OpenRouter when you add a key, and a built-in knowledge base when you don't.
-- **Dark web check:** a demonstration only. It does not look up real breaches.
+- **Link scanner.** Your link becomes a suitcase. Move over it to peek inside, then send it through the X-ray: the padlock, the real website name, folders, files and anything dangerous show up, and the risky parts are marked. Google Safe Browsing, a set of rules and a Random Forest model decide the verdict and the risk score.
+- **Intrusion detection.** Drop a CSV of network traffic. Every connection becomes a bag that lands on the normal side or the attack side, and a cross shows where the model was wrong. The model was trained on the UNSW-NB15 dataset.
+- **Security assistant.** Ask about a word, a message or the link you just scanned. It uses OpenRouter when you add a key, and a built-in guide when you don't.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     U[You in the browser] --> W[Next.js web app]
-    W -->|REST API| B[NestJS backend]
+    W -->|REST API, limited to 60 requests a minute| B[NestJS backend]
     B --> T[Link scanner]
     B --> N[Intrusion detection]
     B --> C[Security assistant]
@@ -50,7 +49,7 @@ The model's answer is advice. It never marks a link as safe by itself.
 
 | Part | Libraries |
 | --- | --- |
-| Web app | Next.js, React, Tailwind CSS, Recharts, Framer Motion, Lucide |
+| Web app | Next.js 16, React 19. All drawings and animations are in the code |
 | Backend | NestJS, Fastify, Mongoose, Passport and JWT, class-validator |
 | Machine learning | scikit-learn, pandas, NumPy, joblib, dill |
 
@@ -58,7 +57,7 @@ The JavaScript libraries are in each `package.json`. The Python ones are in [`re
 
 ## Start the project
 
-You need [Node.js](https://nodejs.org) 22 or newer, [pnpm](https://pnpm.io/installation) and [Python](https://www.python.org) 3.10 to 3.13.
+You need [Node.js](https://nodejs.org) 22.12 or newer, [pnpm](https://pnpm.io/installation) and [Python](https://www.python.org) 3.10 to 3.13.
 
 ### 1. Get the project
 
@@ -117,6 +116,19 @@ pnpm dev
 ```
 
 Open http://localhost:3000. If the backend is at another address, copy `web/.env.example` to `web/.env.local` and change it there.
+
+### What to put where
+
+| To do this | Change this |
+| --- | --- |
+| Set the secret for sign-in | `JWT_SECRET` in `backend/.env` |
+| Let another website use the API | `WEB_ORIGIN` in `backend/.env` |
+| Run the API on a hosting service | `HOST=0.0.0.0` in `backend/.env` |
+| Point the web app at another API | `NEXT_PUBLIC_API_URL` in `web/.env.local` |
+| Change what each part of a link looks like | `web/src/lib/bag.ts` and `web/src/components/Bag.tsx` |
+| Change colours | The `:root` line in `web/src/app/globals.css` |
+
+Both `.env` files are in `.gitignore`, so your keys are never uploaded.
 
 ### Optional keys
 
@@ -193,12 +205,12 @@ requirements.txt    Python packages
 ## Known limits
 
 - Intrusion detection reads uploaded files. It does not watch live traffic.
-- The sign-in route is a placeholder, and the other routes are open to anyone.
+- The sign-in route is a placeholder, and the other routes need no account. By default the API answers only on your own computer.
 - A clean result is not a guarantee that a link is safe.
 
 ## Credits
 
-Data: [UNSW-NB15](https://research.unsw.edu.au/projects/unsw-nb15-dataset) for network traffic, and the Malicious URLs dataset by Manu Siddhartha on Kaggle for links.
+Font: [Archivo](https://github.com/Omnibus-Type/Archivo), under the SIL Open Font License. Data: [UNSW-NB15](https://research.unsw.edu.au/projects/unsw-nb15-dataset) for network traffic, and the Malicious URLs dataset by Manu Siddhartha on Kaggle for links.
 
 ---
 

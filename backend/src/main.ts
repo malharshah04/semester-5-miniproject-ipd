@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import fastifyMultipart from '@fastify/multipart';
+import fastifyRateLimit from '@fastify/rate-limit';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -17,10 +18,13 @@ async function bootstrap() {
     },
   });
 
+  // At most 60 requests a minute from one visitor.
+  await app.register(fastifyRateLimit, { max: 60, timeWindow: '1 minute' });
+
+  // Only these websites may call the API from a browser.
   app.enableCors({
-    origin: '*',
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-    credentials: true,
+    origin: (process.env.WEB_ORIGIN || 'http://localhost:3000').split(',').map((o) => o.trim()),
+    methods: 'GET,HEAD,POST',
   });
 
   app.setGlobalPrefix('api');
@@ -38,7 +42,7 @@ async function bootstrap() {
   );
 
   const port = process.env.PORT || 3001;
-  await app.listen(port, '0.0.0.0');
+  await app.listen(port, process.env.HOST || '127.0.0.1');
   console.log(`Backend is running on: http://localhost:${port}`);
 }
 bootstrap();

@@ -266,7 +266,7 @@ export class ThreatIntelService {
     }
 
     // Check suspicious punycode
-    if (hostname.startsWith('xn--')) {
+    if (hostname.split('.').some((l) => l.startsWith('xn--'))) {
       threats.push({
         source: 'HEURISTIC',
         threatType: 'PUNYCODE_HOMOGRAPH',
