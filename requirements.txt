@@ -1,0 +1,8 @@
+# Python packages for the intrusion detector and the URL model.
+# scikit-learn must stay at 1.6.1, because the saved model was made with it.
+# Use Python 3.10 to 3.13.
+scikit-learn==1.6.1
+numpy>=1.26,<2.3
+pandas>=2.2,<3
+joblib>=1.4
+dill>=0.3.8

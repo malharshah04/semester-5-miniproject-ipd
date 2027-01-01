@@ -1,0 +1,30 @@
+# Dependencies and builds
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Datasets, logs and archives
+backend/ml/data/
+*.log
+*.zip
+
+# System and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

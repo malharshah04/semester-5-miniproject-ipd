@@ -1,183 +1,205 @@
-# 🛡️ CyberSentinel AI
-### AI-Assisted Cybersecurity Threat Intelligence & Network Intrusion Detection Platform
+# CyberSentinel AI
 
-CyberSentinel AI is an AI-assisted cybersecurity platform designed to identify potentially malicious URLs, analyze phishing indicators, and detect suspicious network traffic using machine learning.
+CyberSentinel AI checks links for phishing and network traffic for attacks, and explains the results in one dashboard. It was built for Innovative Product Development III at Dwarkadas J. Sanghvi College of Engineering.
 
-The platform integrates URL Threat Intelligence, heuristic-based URL analysis, Random Forest classification, and a Network Intrusion Detection System (NIDS) into a unified web application.
+## Features
 
-It aims to simplify initial cybersecurity analysis by providing structured results, threat indicators, and classification summaries through an intuitive dashboard.
+- **Link scanner:** checks a URL with Google Safe Browsing, a set of rules and a Random Forest model, then gives a verdict and a risk score.
+- **Intrusion detection:** upload a CSV of network traffic and see which rows look like attacks. The model was trained on the UNSW-NB15 dataset.
+- **Security assistant:** a chatbot for security questions. It uses OpenRouter when you add a key, and a built-in knowledge base when you don't.
+- **Dark web check:** a demonstration only. It does not look up real breaches.
+
+## How it works
+
+```mermaid
+flowchart LR
+    U[You in the browser] --> W[Next.js web app]
+    W -->|REST API| B[NestJS backend]
+    B --> T[Link scanner]
+    B --> N[Intrusion detection]
+    B --> C[Security assistant]
+    T --> G[Google Safe Browsing]
+    T --> M1[URL model in model.json]
+    N --> P[Python script predict.py]
+    P --> M2[Traffic model, .pkl file]
+    C --> O[OpenRouter]
+    B -.->|optional| D[(MongoDB)]
+```
+
+How a link gets its verdict:
+
+```mermaid
+flowchart TD
+    A[URL submitted] --> B{On the known threat list?}
+    B -->|yes| M[MALICIOUS]
+    B -->|no| C[Run the rules and the URL model]
+    C --> E{Safe Browsing key set?}
+    E -->|yes| F{Google reports a threat?}
+    F -->|yes| M
+    F -->|no| H{Rules found something?}
+    H -->|yes| S[SUSPICIOUS]
+    H -->|no| K[CLEAN]
+    E -->|no| J{Rules found something?}
+    J -->|yes| S
+    J -->|no| I[INCONCLUSIVE]
+```
+
+The model's answer is advice. It never marks a link as safe by itself.
+
+## Libraries
+
+| Part | Libraries |
+| --- | --- |
+| Web app | Next.js, React, Tailwind CSS, Recharts, Framer Motion, Lucide |
+| Backend | NestJS, Fastify, Mongoose, Passport and JWT, class-validator |
+| Machine learning | scikit-learn, pandas, NumPy, joblib, dill |
+
+The JavaScript libraries are in each `package.json`. The Python ones are in [`requirements.txt`](requirements.txt).
+
+## Start the project
+
+You need [Node.js](https://nodejs.org) 22 or newer, [pnpm](https://pnpm.io/installation) and [Python](https://www.python.org) 3.10 to 3.13.
+
+### 1. Get the project
+
+```bash
+git clone https://github.com/malharshah04/semester-5-miniproject-ipd.git
+cd semester-5-miniproject-ipd
+```
+
+### 2. Set up Python
+
+The backend looks for Python in `backend/ml/.venv`.
+
+On Windows:
+
+```bash
+python -m venv backend\ml\.venv
+backend\ml\.venv\Scripts\pip install -r requirements.txt
+```
+
+On macOS or Linux:
+
+```bash
+python3 -m venv backend/ml/.venv
+backend/ml/.venv/bin/pip install -r requirements.txt
+```
+
+### 3. Start the backend
+
+```bash
+cd backend
+pnpm install
+```
+
+Copy `.env.example` to `.env` and set `JWT_SECRET`. This command makes one:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Then start it:
+
+```bash
+pnpm start:dev
+```
+
+The API runs at http://localhost:3001/api/v1.
+
+### 4. Start the web app
+
+Open a second terminal in the project folder:
+
+```bash
+cd web
+pnpm install
+pnpm dev
+```
+
+Open http://localhost:3000. If the backend is at another address, copy `web/.env.example` to `web/.env.local` and change it there.
+
+### Optional keys
+
+| Setting in `backend/.env` | What it adds | Without it |
+| --- | --- | --- |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | Google's list of bad sites | Links are checked with the rules and model only |
+| `OPENROUTER_API_KEY` | AI answers in the assistant | Answers come from the built-in knowledge base |
+
+## Database setup
+
+The project works without a database. To save link scans, use MongoDB:
+
+1. Install [MongoDB Community Server](https://www.mongodb.com/try/download/community) and start it, or create a free cluster on MongoDB Atlas.
+2. In `backend/.env`, set `ENABLE_MONGO=true`.
+3. Set `MONGO_URI`. For a local database it is `mongodb://localhost:27017/cybersentinel`.
+4. Restart the backend. MongoDB creates the database and collection when the first scan is saved.
+
+```mermaid
+erDiagram
+    THREAT_LOG {
+        string url
+        number riskScore
+        string status
+        string ipAddress
+        date createdAt
+        date updatedAt
+    }
+```
+
+## API
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/v1/threat-intel/analyze` | Check a link |
+| `POST /api/v1/telemetry/scan` | Check a link and save the result |
+| `POST /api/v1/nids/upload` | Check a CSV of network traffic |
+| `POST /api/v1/nids/analyze-sample` | Check one of the sample files |
+| `GET /api/v1/nids/status` | See if the traffic model is ready |
+| `POST /api/v1/chatbot/chat` | Ask the assistant |
+| `POST /api/v1/auth/login` | Placeholder sign-in for development, off in production |
+| `GET /api/v1/health` | See if the backend is running |
+
+## Tests and results
+
+```bash
+cd backend && pnpm test
+cd web && pnpm test
+```
+
+The backend has 92 tests and the web app has 33.
+
+| Model | Accuracy | Precision | Recall | Tested on |
+| --- | --- | --- | --- | --- |
+| Link model | 73.8% | 85.2% | 57.3% | 603 links it had not seen |
+| Traffic model | 65% | 59% | 100% | The 20-row sample file `sample_mixed.csv` |
+
+The traffic model caught all 10 attacks in that sample but also flagged 7 of the 10 normal rows, so expect false alarms. More detail on the link model is in [`backend/ml/README.md`](backend/ml/README.md).
+
+## Project structure
+
+```
+backend/            NestJS API
+  src/threat-intel/ Link scanner
+  src/nids/         Intrusion detection, its model and sample files
+  src/chatbot/      Security assistant
+  src/telemetry/    Saves scans
+  ml/               Trains and checks the link model
+web/                Next.js web app
+  src/app/          Pages
+  src/api/          Calls to the backend
+requirements.txt    Python packages
+```
+
+## Known limits
+
+- Intrusion detection reads uploaded files. It does not watch live traffic.
+- The sign-in route is a placeholder, and the other routes are open to anyone.
+- A clean result is not a guarantee that a link is safe.
+
+## Credits
+
+Data: [UNSW-NB15](https://research.unsw.edu.au/projects/unsw-nb15-dataset) for network traffic, and the Malicious URLs dataset by Manu Siddhartha on Kaggle for links.
 
 ---
 
-## 🚀 Key Features
-
-### 1. URL Threat Intelligence & Scanner
-- Analyze submitted URLs and domain names for potential threats.
-- Integrates Google Safe Browsing API to identify known malicious URLs.
-- Uses rule-based heuristics to identify suspicious URL characteristics.
-- Detects indicators such as:
-  - Unusually long URLs.
-  - Excessive subdomains.
-  - IP-address-based hosts.
-  - Suspicious symbols and embedded credentials.
-  - Potentially misleading domain structures.
-- Uses a Random Forest machine learning classifier to evaluate lexical URL features.
-- Provides verdicts such as CLEAN, SUSPICIOUS, MALICIOUS, and UNVERIFIED.
-
-### 2. Network Intrusion Detection System (NIDS)
-- Upload network-flow datasets in CSV format.
-- Uses a trained machine learning pipeline developed using the UNSW-NB15 dataset.
-- Applies preprocessing to numerical and categorical features.
-- Uses a Random Forest classifier to identify:
-  - Normal network traffic.
-  - Potential attack traffic.
-- Displays individual predictions and summary statistics.
-
-**Note:** The current implementation performs batch analysis of uploaded CSV files. Live packet capture and continuous network monitoring are not implemented.
-
-### 3. AI SOC Assistant
-- Dedicated interface for cybersecurity-related questions.
-- Designed to assist with basic cybersecurity queries and threat-related information.
-- Requires separate AI service/provider configuration.
-
-### 4. Modular Backend Architecture
-- REST API-based communication between frontend and backend.
-- Separate services for URL analysis and network intrusion detection.
-- Input validation and structured response handling.
-- Defensive handling of unavailable external threat intelligence services.
-
----
-
-## 🧠 Machine Learning
-
-CyberSentinel AI uses two independent Random Forest-based machine learning components.
-
-| Component | Purpose | Technology |
-|---|---|---|
-| URL Classifier | Analyzes lexical URL features | Random Forest |
-| NIDS Classifier | Classifies network-flow records | Random Forest |
-| Data Preprocessing | Handles numerical and categorical features | Scikit-learn |
-| Dataset | Network intrusion detection | UNSW-NB15 |
-
-The NIDS pipeline includes:
-- ColumnTransformer
-- Missing-value imputation
-- OneHotEncoder
-- Random Forest classifier
-
-The trained NIDS model is loaded for inference rather than retrained during every scan.
-
----
-
-## 🏗️ Technology Stack
-
-| Category | Technologies |
-|---|---|
-| Frontend | Next.js |
-| Backend | NestJS, Fastify |
-| Runtime | Node.js |
-| Machine Learning | Python, Scikit-learn |
-| Classification | Random Forest |
-| Threat Intelligence | Google Safe Browsing API |
-| Dataset | UNSW-NB15 |
-| Version Control | Git, GitHub |
-
----
-
-## ⚙️ System Architecture
-
-The application follows a modular client-server architecture.
-
-1. The user interacts with the Next.js frontend.
-2. The frontend communicates with the NestJS backend through REST APIs.
-3. The backend routes requests to the appropriate analysis module.
-4. The URL scanner combines threat intelligence, heuristic analysis, and URL machine learning.
-5. The NIDS module validates uploaded CSV records and processes them through the trained ML pipeline.
-6. The backend returns predictions and analysis results.
-7. The frontend presents the results through the dashboard.
-
----
-
-## 📊 Project Testing & Results
-
-The following functional testing observations were documented during development:
-
-### URL Scanner
-- Google Safe Browsing returned NO_MATCH for Google.
-- Official malware test URL was identified as MALICIOUS.
-- Official social engineering test URL was identified as MALICIOUS.
-- Provider configuration issues were identified and resolved during integration testing.
-
-### NIDS Module
-- Successfully processed uploaded network-flow CSV files.
-- A reported mixed test containing 20 records produced:
-  - 10 Normal predictions.
-  - 10 Attack predictions.
-
-### Backend Testing
-- 92 tests passed across 9 test suites.
-- Production backend build completed successfully.
-
-These results represent development and functional testing observations, not independent real-world detection accuracy benchmarks.
-
----
-
-## 🔒 Security & Reliability Considerations
-
-- External threat intelligence failures are reported as UNVERIFIED rather than automatically treating URLs as safe.
-- A Google Safe Browsing NO_MATCH response is not a guarantee that a URL is harmless.
-- Machine learning predictions are advisory and should not independently certify a URL as safe.
-- NIDS predictions apply to uploaded dataset records and do not guarantee detection of every attack.
-- The Dark Web Breach Check is currently a simulated demonstration feature, not a live breach lookup service.
-
----
-
-## 🔮 Future Enhancements
-
-- Live network traffic capture and streaming intrusion detection.
-- Improved ML evaluation using precision, recall, F1-score, and confusion matrices.
-- Expanded phishing URL datasets and model validation.
-- Historical scan records and downloadable reports.
-- Role-based access control.
-- Automated security alerts and incident triage.
-- Improved AI SOC Assistant with a verified AI provider.
-- Additional security testing and deployment hardening.
-
----
-
-## 🎯 Applications
-
-- Phishing URL identification and cybersecurity awareness.
-- Initial screening of suspicious web links.
-- Network intrusion detection laboratory exercises.
-- Machine learning-based cybersecurity demonstrations.
-- SOC workflow and incident triage demonstrations.
-
----
-
-## 👨‍💻 Contributors
-
-Developed as part of **Innovative Product Development – III (IPD-III)**.
-
-- Malhar Shah
-
-
-**Institution:** Dwarkadas J. Sanghvi College of Engineering  
-**Department:** Electronics and Telecommunication Engineering  
-**Academic Year:** 2026–2027
-
----
-
-## 📚 References
-
-- [UNSW-NB15 Dataset](https://research.unsw.edu.au/projects/unsw-nb15-dataset)
-- [Google Safe Browsing API](https://developers.google.com/safe-browsing)
-- [Scikit-learn Documentation](https://scikit-learn.org/stable/)
-- [NestJS Documentation](https://docs.nestjs.com/)
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Node.js Documentation](https://nodejs.org/docs/)
-- [Fastify Documentation](https://fastify.dev/docs/latest/)
-
----
-
-**CyberSentinel AI — Making Cybersecurity Analysis Smarter, Structured, and Accessible.**
+<p align="center">Made with love ❤️ by <a href="https://github.com/malharshah04">Malhar Shah</a></p>
