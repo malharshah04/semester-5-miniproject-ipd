@@ -1,6 +1,7 @@
 {
   "name": "cybersentinel-web",
   "version": "2.0.0",
+  "author": "Malhar Shah",
   "private": true,
   "scripts": {
     "dev": "next dev",

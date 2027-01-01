@@ -210,6 +210,8 @@ requirements.txt    Python packages
 
 ## Credits
 
+**Designed and built by [Malhar Shah](https://github.com/malharshah04).**
+
 Font: [Archivo](https://github.com/Omnibus-Type/Archivo), under the SIL Open Font License. Data: [UNSW-NB15](https://research.unsw.edu.au/projects/unsw-nb15-dataset) for network traffic, and the Malicious URLs dataset by Manu Siddhartha on Kaggle for links.
 
 ---
