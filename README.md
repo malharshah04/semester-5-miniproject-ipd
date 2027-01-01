@@ -63,8 +63,8 @@ You need [Node.js](https://nodejs.org) 22 or newer, [pnpm](https://pnpm.io/insta
 ### 1. Get the project
 
 ```bash
-git clone https://github.com/malharshah04/semester-5-miniproject-ipd.git
-cd semester-5-miniproject-ipd
+git clone https://github.com/malharshah04/cybersentinel-ai.git
+cd cybersentinel-ai
 ```
 
 ### 2. Set up Python
